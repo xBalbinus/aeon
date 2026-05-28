@@ -1,0 +1,13 @@
+model: claude-opus-4-7
+gateway:
+  provider: direct
+
+skills:
+  test-skill:
+    enabled: true
+    schedule: "0 0 * * *"
+  override-skill:
+    enabled: true
+    schedule: "0 0 * * *"
+    model: claude-sonnet-4-6
+    var: default-var-value
