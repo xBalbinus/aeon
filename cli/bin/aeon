@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Aeon CLI launcher.
+#
+# In production we exec the compiled `dist/index.js`. In development
+# (no dist/ present) we exec the TypeScript source via tsx so contributors
+# can iterate without a build step. Either path forwards argv verbatim.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PKG_ROOT="$HERE/.."
+DIST="$PKG_ROOT/dist/index.js"
+SRC="$PKG_ROOT/src/index.ts"
+LOCAL_TSX="$PKG_ROOT/node_modules/.bin/tsx"
+
+if [ -f "$DIST" ]; then
+  exec node "$DIST" "$@"
+elif [ -x "$LOCAL_TSX" ]; then
+  # Dev mode: use the CLI package's own tsx so we don't depend on the caller's cwd
+  exec "$LOCAL_TSX" "$SRC" "$@"
+else
+  echo "aeon: no built dist/ and no local tsx. Run 'npm install' in $PKG_ROOT or 'npm run build'." >&2
+  exit 1
+fi
